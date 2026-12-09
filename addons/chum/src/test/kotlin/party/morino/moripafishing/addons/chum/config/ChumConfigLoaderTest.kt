@@ -70,7 +70,16 @@ class ChumConfigLoaderTest {
     fun `multipliers and weights must be finite and not negative`(value: String) {
         val error =
             assertThrows<IllegalArgumentException> {
-                ChumConfigLoader.load(chumYaml("scope: WORLD\ndurationSeconds: 60\nfishWeights:\n  tuna: $value"))
+                ChumConfigLoader.load(
+                    chumYaml(
+                        """
+                        scope: WORLD
+                        durationSeconds: 60
+                        fishWeights:
+                          tuna: $value
+                        """.trimIndent(),
+                    ),
+                )
             }
         assertTrue("chums.test.fishWeights.tuna" in error.message.orEmpty(), error.message)
     }
