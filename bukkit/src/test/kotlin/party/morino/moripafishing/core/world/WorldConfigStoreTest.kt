@@ -53,7 +53,7 @@ class WorldConfigStoreTest {
     fun `an unmanaged border is written as null`() {
         store.save(FishingWorldConfig(FishingWorldId("unmanaged"), world = WorldBinding.Managed(border = null)))
         val text = File(directory, "unmanaged.json").readText()
-        assert(Regex("\"border\"\\s*:\\s*null").containsMatchIn(text)) { text }
+        assert(Regex("""\"border\"\s*:\s*null""").containsMatchIn(text)) { text }
     }
 
     @Test
