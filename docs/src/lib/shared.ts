@@ -12,3 +12,4 @@ export const modrinthUrl = "https://modrinth.com/plugin/moripafishing";
 
 // BASE_URL は Vite の base (例: /moripafishing/<sha>/docs/、GitHub Pages のカスタムドメインなら /)。静的ファイルの URL には base を付ける
 export const searchIndexUrl = `${import.meta.env.BASE_URL}api/search.json`;
+export const docsIndexUrl = `${import.meta.env.BASE_URL}api/docs.json`;
