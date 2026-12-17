@@ -2,6 +2,7 @@ package party.morino.moripafishing.api.core.world
 
 import net.kyori.adventure.key.Key
 import party.morino.moripafishing.api.config.world.FishingWorldConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.model.world.FishingWorldId
 
 /**
@@ -61,11 +62,13 @@ interface WorldManager {
      *
      * @param id ワールド ID
      * @param generatorId ジェネレーター ID
+     * @param generationLimit 生成後にチャンクを削る範囲。`null` の場合は削らない
      * @return 作成に成功した場合 `true`
      */
     fun createWorld(
         id: FishingWorldId,
         generatorId: String,
+        generationLimit: GenerationLimit?,
     ): Boolean
 
     /**

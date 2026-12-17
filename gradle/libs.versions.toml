@@ -12,6 +12,7 @@ ktlint = "15.0.1"
 mavenPublish = "0.37.0"
 detekt = "2.0.0-alpha.8"
 allure = "2.35.6"
+packetevents = "2.15.1"
 
 [libraries]
 paper-api = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" }
@@ -22,6 +23,9 @@ cloudPaper = { group = "org.incendo", name = "cloud-paper", version.ref = "cloud
 
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 kaml = { group = "com.charleskorn.kaml", name = "kaml", version.ref = "kaml" }
+
+packetevents-api = { group = "com.github.retrooper", name = "packetevents-api", version.ref = "packetevents" }
+packetevents-spigot = { group = "com.github.retrooper", name = "packetevents-spigot", version.ref = "packetevents" }
 
 exp4j = { group = "net.objecthunter", name = "exp4j", version = "0.4.8" }
 

@@ -9,6 +9,7 @@ import org.bukkit.scheduler.BukkitTask
 import party.morino.moripafishing.api.config.ConfigManager
 import party.morino.moripafishing.api.config.climate.ClimateConfig
 import party.morino.moripafishing.api.config.world.FishingWorldConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.config.world.WorldBinding
 import party.morino.moripafishing.api.core.world.FishingWorld
 import party.morino.moripafishing.api.core.world.WorldManager
@@ -150,6 +151,7 @@ internal class WorldManagerImpl(
     override fun createWorld(
         id: FishingWorldId,
         generatorId: String,
+        generationLimit: GenerationLimit?,
     ): Boolean {
         checkMainThread("createWorld")
         val rejection = creationRejection(id)
@@ -158,7 +160,7 @@ internal class WorldManagerImpl(
             return false
         }
         // 作成中に発火する WorldLoadEvent で見つけられるよう、先に定義する
-        val binding = WorldBinding.Managed(generator = generatorId)
+        val binding = WorldBinding.Managed(generator = generatorId, generationLimit = generationLimit)
         val config =
             FishingWorldConfig(
                 id = id,
@@ -323,7 +325,8 @@ internal class WorldManagerImpl(
             when {
                 lifecycle == null -> "no WorldLifecycle is registered"
                 generator !in lifecycle.getGeneratorIds() -> "unknown generator '$generator'"
-                !lifecycle.createWorld(world.getWorldKey(), generator) -> "the WorldLifecycle failed to create it"
+                !lifecycle.createWorld(world.getWorldKey(), generator, binding.border, binding.generationLimit) ->
+                    "the WorldLifecycle failed to create it"
                 else -> null
             }
         failure?.let {

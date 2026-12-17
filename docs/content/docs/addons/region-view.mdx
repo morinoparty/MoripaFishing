@@ -1,0 +1,38 @@
+---
+title: RegionView
+icon: Box
+---
+
+釣りワールドの範囲を、WorldEdit CUI のように直方体の枠で表示する公式 Addon です。
+表示する範囲は、管理ワールドのワールドボーダー（`world.border`）と生成範囲（`world.generationLimit`）から決まります。
+[生成後にチャンクを削る](/format/data/world#生成後にチャンクを削る)設定で、どこまでが残るかを確かめるときに使えます。
+
+この Addon は Core の公開 API（`moripafishing-api`）と [PacketEvents](https://github.com/retrooper/packetevents) を利用します。
+枠はコマンドを実行したプレイヤーにだけ送る偽のエンティティで描くため、サーバーにはエンティティを作らず、ほかのプレイヤーにも見えません。
+
+## 導入
+
+1. サーバーの`plugins/`に PacketEvents を配置します。
+2. リリースの`MoripaFishing-Addon-RegionView_<version>.jar`を`plugins/`に配置します（ファイル名はプラグイン名とバージョンからなります）。
+3. サーバーを起動します。`paper-plugin.yml`で`MoripaFishing`と`packetevents`を必須の依存として宣言しているため、どちらかが導入されていない場合、この Addon は読み込まれません。
+
+## 使い方
+
+| コマンド | 説明 |
+|---|---|
+| `/regionview <world>` | 釣りワールドの範囲の表示を切り替えます。表示中の同じワールドを指定すると消し、別のワールドを指定すると表示を移します |
+| `/regionview off` | 表示を消します |
+
+どちらも権限`moripafishing.addon.regionview.use`（既定: OP）が必要で、プレイヤーだけが実行できます。
+
+## 表示の内容
+
+- 直方体の 12 本の辺を、光る水色の Block Display で描きます。辺は 16 ブロックごとに分けて置くため、読み込んだ範囲の辺から順に見えます
+- プレイヤーから 24 ブロック以内の面には、2 ブロック間隔で dust パーティクルを出します（0.5 秒ごと、最大 400 個）
+- 生成後に残る範囲を表示します。水平方向は`world.border`の正方形を`world.generationLimit`の`margin`だけ広げた範囲、上下は`minY`から`maxY`（どちらも含む）です。`generationLimit`が`null`の場合は、ボーダーそのものとワールドの高さ全体を使います
+
+外部ワールドと、`world.border`が`null`の管理ワールドは範囲を決められないため表示できません。
+
+表示中のワールドから離れても表示は続き、そのワールドに戻ると自動で送り直します。
+ワールド設定を変えた場合も、0.5 秒ごとの確認で範囲の変化を見つけて表示を更新します。
+ログアウトすると表示は消えます。

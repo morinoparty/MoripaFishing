@@ -5,7 +5,18 @@ import { appName, docsRoute, gitConfig, modrinthUrl } from "./shared";
 export function baseOptions(): BaseLayoutProps {
     return {
         nav: {
-            title: <span className="text-lg font-bold">{appName}</span>,
+            title: (
+                <>
+                    <img
+                        src={`${import.meta.env.BASE_URL}favicon.svg`}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className="rounded-md"
+                    />
+                    <span className="text-lg font-bold">{appName}</span>
+                </>
+            ),
             url: docsRoute,
             // モバイルのヘッダーは、ページの先頭では背景を透過し、スクロールしたら背景を付ける
             transparentMode: "top",

@@ -1,6 +1,8 @@
 package party.morino.moripafishing.api.core.world.spi
 
 import net.kyori.adventure.key.Key
+import party.morino.moripafishing.api.config.world.BorderConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 
 /**
  * Bukkit ワールドの作成・アンロード。
@@ -23,13 +25,20 @@ interface WorldLifecycle {
      * 同じキーのワールドが既に存在する・ジェネレーターが不明・作成に失敗した場合は `false` を返す。
      * `Bukkit.createWorld` は `WorldLoadEvent` を発火する。
      *
+     * [generationLimit] を指定した場合、生成後のチャンクから [border] の外と Y 範囲の外を取り除く。
+     * 生成自体は範囲に関係なく行う。サーバー起動時など、ワールドを開くたびに呼ばれる。
+     *
      * @param worldKey 作成するワールドのキー
      * @param generatorId ジェネレーター ID
+     * @param border ワールドボーダー。`null` の場合は水平方向に削らない
+     * @param generationLimit 生成後にチャンクを削る範囲。`null` の場合は削らない
      * @return 作成に成功した場合 `true`
      */
     fun createWorld(
         worldKey: Key,
         generatorId: String,
+        border: BorderConfig?,
+        generationLimit: GenerationLimit?,
     ): Boolean
 
     /**

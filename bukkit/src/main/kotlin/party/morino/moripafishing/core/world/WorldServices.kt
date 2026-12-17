@@ -2,6 +2,8 @@ package party.morino.moripafishing.core.world
 
 import net.kyori.adventure.key.Key
 import org.bukkit.plugin.Plugin
+import party.morino.moripafishing.api.config.world.BorderConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.core.world.spi.WeatherSource
 import party.morino.moripafishing.api.core.world.spi.WorldLifecycle
 import party.morino.moripafishing.api.core.world.spi.WorldState
@@ -114,9 +116,11 @@ internal class WorldServices(
         override fun createWorld(
             worldKey: Key,
             generatorId: String,
+            border: BorderConfig?,
+            generationLimit: GenerationLimit?,
         ): Boolean =
             guarded(owner, "WorldLifecycle.createWorld(${worldKey.asString()})", false) {
-                delegate.createWorld(worldKey, generatorId)
+                delegate.createWorld(worldKey, generatorId, border, generationLimit)
             }
 
         override fun unloadWorld(worldKey: Key): Boolean =
