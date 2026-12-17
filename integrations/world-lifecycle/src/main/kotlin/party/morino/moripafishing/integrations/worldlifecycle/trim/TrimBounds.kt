@@ -46,7 +46,7 @@ internal data class TrimBounds(
 
     companion object {
         /**
-         * ボーダーと生成範囲から作る。[limit] が `null` の場合は削らないため `null`。
+         * ボーダーを余白だけ広げた範囲と生成範囲から作る。[limit] が `null` の場合は削らないため `null`。
          * [border] が `null` の場合は水平方向には削らない。
          */
         fun of(
@@ -54,11 +54,15 @@ internal data class TrimBounds(
             limit: GenerationLimit?,
         ): TrimBounds? {
             if (limit == null) return null
+            // ボーダーの外側に margin だけ地形を残す。ボーダーが無い場合は水平方向に削らない
+            val half = border?.let { it.size / 2 + limit.margin } ?: Double.POSITIVE_INFINITY
+            val centerX = border?.centerX ?: 0.0
+            val centerZ = border?.centerZ ?: 0.0
             return TrimBounds(
-                minX = border?.let { it.centerX - it.size / 2 } ?: Double.NEGATIVE_INFINITY,
-                maxX = border?.let { it.centerX + it.size / 2 } ?: Double.POSITIVE_INFINITY,
-                minZ = border?.let { it.centerZ - it.size / 2 } ?: Double.NEGATIVE_INFINITY,
-                maxZ = border?.let { it.centerZ + it.size / 2 } ?: Double.POSITIVE_INFINITY,
+                minX = centerX - half,
+                maxX = centerX + half,
+                minZ = centerZ - half,
+                maxZ = centerZ + half,
                 minY = limit.minY,
                 maxY = limit.maxY,
             )

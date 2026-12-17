@@ -225,8 +225,8 @@ worldManager.updateWorldConfig(
 val worldManager = api.getWorldManager()
 val generatorIds = worldManager.getGeneratorIds()
 // メインスレッドから呼ぶ
-// 生成後に Y 40..120 とボーダーの外を削る。削らない場合は null を渡す
-val created = worldManager.createWorld(FishingWorldId("my_world"), "terra", GenerationLimit(40, 120))
+// 生成後に Y 40..120 の外と、ボーダーから 32 ブロックより外を削る。削らない場合は null を渡す
+val created = worldManager.createWorld(FishingWorldId("my_world"), "terra", GenerationLimit(40, 120, 32))
 ```
 
 ## WeatherSource の登録

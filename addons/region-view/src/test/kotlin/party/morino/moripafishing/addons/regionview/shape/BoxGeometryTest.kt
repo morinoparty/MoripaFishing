@@ -26,6 +26,13 @@ class BoxGeometryTest {
     }
 
     @Test
+    fun `the margin widens the box around the border`() {
+        val box = RegionBox.of(managed(BorderConfig(0.0, 0.0, 40.0), GenerationLimit(0, 9, 8)), -64, 320)
+
+        assertEquals(RegionBox(-28.0, 28.0, 0.0, 10.0, -28.0, 28.0), box)
+    }
+
+    @Test
     fun `without a generation limit the whole world height is used`() {
         val box = RegionBox.of(managed(BorderConfig(0.0, 0.0, 20.0), null), -64, 320)!!
 

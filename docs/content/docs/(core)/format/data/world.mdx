@@ -62,7 +62,7 @@ icon: Globe
 - `generator`: ワールドを作成するときに使うジェネレーター ID です (既定: `void`)。**作成時にのみ参照する** ため、作成後に変えても既存のワールドには影響しません。ID は [WorldLifecycle Integration](/integration/world-lifecycle) が管理するジェネレーター定義に対応します。詳細は [ワールドジェネレーター](/format/data/generator) を参照
 - `spawn`: スポーン地点です。`yaw` と `pitch` は省略すると `0` になります (既定: `{x: 0, y: 64, z: 0, yaw: 90, pitch: 0}`)
 - `border`: ワールドボーダーの中心 (`centerX` / `centerZ`) とサイズ (`size`、0 より大きい値) です (既定: `{centerX: 0, centerZ: 0, size: 100}`)。**`null` にすると MoripaFishing はボーダーを管理しません**。他のプラグインやバニラでボーダーを管理したい場合に使います
-- `generationLimit`: 生成後のチャンクに残す Y 範囲 (`minY` / `maxY`、どちらも含む) です (既定: `null`)。指定すると、`border` の外と Y 範囲の外のブロックを生成後に空気にします。`null` の場合は削りません。詳細は [生成後にチャンクを削る](#生成後にチャンクを削る) を参照
+- `generationLimit`: 生成後のチャンクに残す Y 範囲 (`minY` / `maxY`、どちらも含む) と、ボーダーの外側に地形を残す幅 (`margin`、0 以上、既定: `0`) です (既定: `null`)。指定すると、`border` を `margin` だけ広げた正方形の外と Y 範囲の外のブロックを、生成後に空気にします。`null` の場合は削りません。詳細は [生成後にチャンクを削る](#生成後にチャンクを削る) を参照
 
 ### 外部ワールド (`type: "external"`) の設定
 
@@ -132,20 +132,21 @@ Integration が導入されていない環境では、設定はファイルに�
 ### 生成後にチャンクを削る
 
 Terra などで作った地形のうち、釣り場として使う範囲だけを残したい場合は `generationLimit` を指定します。
-`/mf world create <id> <generator> <minY> <maxY>` で作成するか、設定ファイルに次のように書きます。
+`/mf world create <id> <generator> <minY> <maxY> [margin]` で作成するか、設定ファイルに次のように書きます。
 
 ```json title="world/default.json (抜粋)"
 "world": {
     "type": "managed",
     "generator": "terra",
     "border": { "centerX": 0.0, "centerZ": 0.0, "size": 200.0 },
-    "generationLimit": { "minY": 40, "maxY": 120 }
+    "generationLimit": { "minY": 40, "maxY": 120, "margin": 32 }
 }
 ```
 
-チャンクはジェネレーターで通常どおり生成し、装飾 (木や鉱石など) まで終えた段階で、`border` の正方形と重ならない列と、`minY` 未満・`maxY` より上のブロックを空気にします。
+チャンクはジェネレーターで通常どおり生成し、装飾 (木や鉱石など) まで終えた段階で、`border` を `margin` だけ広げた正方形と重ならない列と、`minY` 未満・`maxY` より上のブロックを空気にします。
+`margin` が 0 だとボーダーの際で地形が途切れ、その先の奈落が見えます。ボーダーの内側から見える距離に合わせて `margin` を指定すると、地形が続いているように見せられます。
 ボーダーの外側も視界の範囲までは生成されますが、ブロックが残らないため、保存容量・描画・通信の負荷を減らせます。生成の負荷は減らず、削る処理のぶんだけわずかに増えます。
-`border` が `null` の場合は Y 範囲だけで削ります。
+`border` が `null` の場合は Y 範囲だけで削り、`margin` は使いません。
 
 次の点に注意してください。
 

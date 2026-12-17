@@ -73,7 +73,7 @@ internal class WorldCommand(
         player.teleportAsync(destination)
     }
 
-    @Command("create <id> <generator> [minY] [maxY]")
+    @Command("create <id> <generator> [minY] [maxY] [margin]")
     @Permission("moripafishing.command.world.create")
     fun create(
         source: Source,
@@ -81,14 +81,15 @@ internal class WorldCommand(
         @Argument(value = "generator", suggestions = "generatorIds") generator: String,
         @Argument("minY") minY: Int?,
         @Argument("maxY") maxY: Int?,
+        @Argument("margin") margin: Int?,
     ) {
         // Y 範囲を指定した場合だけ、生成後にボーダーと Y 範囲の外を削る
         val limit =
             when {
-                minY == null && maxY == null -> null
-                minY != null && maxY != null && minY <= maxY -> GenerationLimit(minY, maxY)
+                minY == null && maxY == null && margin == null -> null
+                minY != null && maxY != null && minY <= maxY && (margin ?: 0) >= 0 -> GenerationLimit(minY, maxY, margin ?: 0)
                 else -> {
-                    source.source().sendRichMessage("<red>Specify both minY and maxY, with minY <= maxY.")
+                    source.source().sendRichMessage("<red>Specify both minY and maxY (minY <= maxY), and a margin of 0 or more.")
                     return
                 }
             }

@@ -29,7 +29,7 @@ icon: Box
 
 - 直方体の 12 本の辺を、光る水色の Block Display で描きます。辺は 16 ブロックごとに分けて置くため、読み込んだ範囲の辺から順に見えます
 - プレイヤーから 24 ブロック以内の面には、2 ブロック間隔で dust パーティクルを出します（0.5 秒ごと、最大 400 個）
-- 水平方向は`world.border`の正方形、上下は`world.generationLimit`の`minY`から`maxY`（どちらも含む）です。`generationLimit`が`null`の場合は、ワールドの高さ全体を使います
+- 生成後に残る範囲を表示します。水平方向は`world.border`の正方形を`world.generationLimit`の`margin`だけ広げた範囲、上下は`minY`から`maxY`（どちらも含む）です。`generationLimit`が`null`の場合は、ボーダーそのものとワールドの高さ全体を使います
 
 外部ワールドと、`world.border`が`null`の管理ワールドは範囲を決められないため表示できません。
 

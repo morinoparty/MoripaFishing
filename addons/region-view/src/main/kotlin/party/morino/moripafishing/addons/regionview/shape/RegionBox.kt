@@ -22,8 +22,9 @@ internal data class RegionBox(
 ) {
     companion object {
         /**
-         * 管理ワールドのボーダーと生成範囲から作る。ボーダーが無い管理ワールドと外部ワールドは範囲を決められないため `null`。
-         * 生成範囲が無い場合はワールドの高さ全体 ([worldMinY] 以上 [worldMaxY] 未満) を使う。
+         * 管理ワールドで生成後に残る範囲 (ボーダーを生成範囲の余白だけ広げた正方形と Y 範囲) から作る。
+         * ボーダーが無い管理ワールドと外部ワールドは範囲を決められないため `null`。
+         * 生成範囲が無い場合はボーダーそのものと、ワールドの高さ全体 ([worldMinY] 以上 [worldMaxY] 未満) を使う。
          */
         fun of(
             binding: WorldBinding,
@@ -32,8 +33,8 @@ internal data class RegionBox(
         ): RegionBox? {
             val managed = binding as? WorldBinding.Managed ?: return null
             val border = managed.border ?: return null
-            val half = border.size / 2
             val limit = managed.generationLimit
+            val half = border.size / 2 + (limit?.margin ?: 0)
             return RegionBox(
                 minX = border.centerX - half,
                 maxX = border.centerX + half,
