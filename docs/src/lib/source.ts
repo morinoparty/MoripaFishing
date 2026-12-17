@@ -3,6 +3,7 @@ import { defineDocs } from "fumadocs-mdx/macro";
 import {
     BookOpen,
     Box,
+    Cable,
     Calculator,
     CloudRain,
     Code,
@@ -25,6 +26,7 @@ import {
     Settings,
     User,
     Wrench,
+    Zap,
 } from "lucide-react";
 import { createElement } from "react";
 
@@ -35,6 +37,7 @@ import { docsRoute } from "./shared";
 const icons = {
     BookOpen,
     Box,
+    Cable,
     Calculator,
     CloudRain,
     Code,
@@ -57,6 +60,7 @@ const icons = {
     Settings,
     User,
     Wrench,
+    Zap,
 };
 
 export const docs = defineDocs({

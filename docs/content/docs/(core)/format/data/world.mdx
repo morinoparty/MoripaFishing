@@ -59,7 +59,7 @@ icon: Globe
 
 ### 管理ワールド (`type: "managed"`) の設定
 
-- `generator`: ワールドを作成するときに使うジェネレーター ID です (既定: `void`)。**作成時にのみ参照する** ため、作成後に変えても既存のワールドには影響しません。ID は [WorldLifecycle Integration](/integration/world-lifecycle) が管理するジェネレーター定義に対応します。詳細は [ワールドジェネレーター](/format/data/generator) を参照
+- `generator`: ワールドを作成するときに使うジェネレーター ID です (既定: `void`)。**作成時にのみ参照する** ため、作成後に変えても既存のワールドには影響しません。ID は [WorldLifecycle Integration](/integration/official/world-lifecycle) が管理するジェネレーター定義に対応します。詳細は [ワールドジェネレーター](/format/data/generator) を参照
 - `spawn`: スポーン地点です。`yaw` と `pitch` は省略すると `0` になります (既定: `{x: 0, y: 64, z: 0, yaw: 90, pitch: 0}`)
 - `border`: ワールドボーダーの中心 (`centerX` / `centerZ`) とサイズ (`size`、0 より大きい値) です (既定: `{centerX: 0, centerZ: 0, size: 100}`)。**`null` にすると MoripaFishing はボーダーを管理しません**。他のプラグインやバニラでボーダーを管理したい場合に使います
 - `generationLimit`: 生成後のチャンクに残す Y 範囲 (`minY` / `maxY`、どちらも含む) と、ボーダーの外側に地形を残す幅 (`margin`、0 以上、既定: `0`) です (既定: `null`)。指定すると、`border` を `margin` だけ広げた正方形の外と Y 範囲の外のブロックを、生成後に空気にします。`null` の場合は削りません。詳細は [生成後にチャンクを削る](#生成後にチャンクを削る) を参照
@@ -77,7 +77,7 @@ icon: Globe
 ## Bukkit ワールドへの適用について
 
 管理ワールドの `spawn`・`border` と、`climate` から決まる時刻・天候を Bukkit ワールドへ適用するのは Integration です
-([WorldLifecycle](/integration/world-lifecycle) / [Weather](/integration/weather))。
+([WorldLifecycle](/integration/official/world-lifecycle) / [Weather](/integration/official/weather))。
 Integration が導入されていない環境では、設定はファイルに保存され魚の抽選に使われますが、ゲーム内のワールドには反映されません。
 
 ## 既存のワールドで釣りをする

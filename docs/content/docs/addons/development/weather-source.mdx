@@ -1,0 +1,39 @@
+---
+title: WeatherSource
+icon: CloudRain
+---
+
+アドオンは `WeatherSource` を実装して独自の天候ソースを提供できます。
+Bukkit の `ServicesManager` に登録し、ワールドの気候で [`{"type": "external", "source": "<キー>"}`](/format/config/climate#external) を指定すると、
+そのワールドの天候がアドオンに委ねられます。
+
+```kotlin
+import net.kyori.adventure.key.Key
+import org.bukkit.plugin.ServicePriority
+import party.morino.moripafishing.api.core.world.spi.WeatherSource
+import party.morino.moripafishing.api.model.world.FishingWorldId
+import party.morino.moripafishing.api.model.world.WeatherType
+
+class MyWeatherSource : WeatherSource {
+    override val key: Key = Key.key("myplugin", "realistic")
+
+    // true: この天候をワールドへ適用させる (Weather Integration 導入時)。false: 魚の条件にのみ使う
+    override val appliesToWorld: Boolean = true
+
+    // 任意のスレッドから呼ばれる。Bukkit API を直接呼ばず、自前の状態だけを読むこと
+    override fun getWeather(
+        worldId: FishingWorldId,
+        worldKey: Key,
+    ): WeatherType = WeatherType.SUNNY
+}
+
+override fun onEnable() {
+    server.servicesManager.register(WeatherSource::class.java, MyWeatherSource(), this, ServicePriority.Normal)
+}
+```
+
+- 登録はプラグインの無効化時に Bukkit が自動で解除します。
+- 同じ `key` の登録が複数ある場合は、優先度の高い登録が使われます。
+- Core は天候を決めるたびに `ServicesManager` を引き直すため、後から登録したソースも次の判定から使われます。
+- 一致するソースが登録されていない間は、内蔵の天候カレンダー (`random` の既定値) で天候を決め、警告を一度だけ出します。
+

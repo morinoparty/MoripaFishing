@@ -1,0 +1,114 @@
+---
+title: はじめに
+icon: Rocket
+---
+
+MoripaFishingは、アドオン開発者がプラグインの機能を拡張できるAPIを提供しています。
+このページでは、APIを依存関係に追加して取得するまでの手順を解説します。
+
+## 依存関係の追加
+
+### リポジトリの設定
+
+MoripaFishing APIは[Maven Central](https://central.sonatype.com/artifact/party.morino/moripafishing-api)で公開されています。
+認証不要で利用できます。
+
+#### Gradle (Kotlin DSL)
+
+```kotlin title="build.gradle.kts"
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly("party.morino:moripafishing-api:<version>")
+}
+```
+
+#### Gradle (Groovy)
+
+```groovy title="build.gradle"
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'party.morino:moripafishing-api:<version>'
+}
+```
+
+#### Maven
+
+```xml title="pom.xml"
+<dependencies>
+    <dependency>
+        <groupId>party.morino</groupId>
+        <artifactId>moripafishing-api</artifactId>
+        <version>VERSION</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
+Integration 向けの SPI (`WorldStateApplier` / `WorldLifecycle` / `WeatherSource`) も同じ `moripafishing-api` に含まれます
+(`party.morino.moripafishing.api.core.world.spi` パッケージ)。Integration の作り方は [Integration の作り方](/integration/development/getting-started) を参照してください。
+
+### プラグイン定義ファイルの設定
+
+MoripaFishing 本体は Paper プラグイン (`paper-plugin.yml`) として配布しているため、アドオンも `paper-plugin.yml` で
+Core への必須依存を宣言します。こうすると Core が先に有効化されるため、`onEnable` からそのまま API を取得できます。
+
+```yaml title="paper-plugin.yml"
+dependencies:
+  server:
+    MoripaFishing:
+      load: BEFORE
+      required: true
+```
+
+## APIの取得
+
+APIの取得口は`MoripaFishingAPIProvider`です。コア（`MoripaFishing`）は有効化時にAPIをBukkitの`ServicesManager`へ登録し、無効化時に解除します。`MoripaFishingAPIProvider`はその登録を引くだけの状態を持たないファサードです。
+プラグイン名でのキャスト（`getPlugin("MoripaFishing")`）には依存しないでください。
+
+### Kotlin
+
+```kotlin
+import party.morino.moripafishing.api.MoripaFishingAPIProvider
+
+// コア未初期化時は IllegalStateException
+val api = MoripaFishingAPIProvider.get()
+
+// null 許容で取得したい場合
+val apiOrNull = MoripaFishingAPIProvider.getOrNull()
+```
+
+### Java
+
+```java
+import party.morino.moripafishing.api.MoripaFishingAPI;
+import party.morino.moripafishing.api.MoripaFishingAPIProvider;
+
+// @JvmStatic のため、Java からも静的メソッドとして呼び出せます
+MoripaFishingAPI api = MoripaFishingAPIProvider.get();
+```
+
+### ServicesManager 経由の取得
+
+`MoripaFishingAPIProvider`と同じく、Bukkitの`ServicesManager`から直接取得することもできます。
+
+```kotlin
+val api = Bukkit.getServicesManager().load(MoripaFishingAPI::class.java)
+    ?: error("MoripaFishing is not loaded")
+```
+
+## Dokka APIリファレンス
+
+詳細なAPIリファレンスは[Dokka](https://fishing.plugin.morino.party/dokka/api/)を参照してください。
+
+## 注意事項
+
+:::warning[注意]
+現在MoripaFishingは開発中のため、APIに破壊的な変更が行われる可能性があります。
+バージョンアップ時は、リリースノートを確認してください。
+:::

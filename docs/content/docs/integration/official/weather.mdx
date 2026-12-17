@@ -11,7 +11,7 @@ Core が決めた **天候とゲームルール `ADVANCE_WEATHER`** を釣りワ
 Core は天候を **決定** するだけで、Bukkit ワールドへは書き込まない。
 本 Integration は `WorldStateApplier` (`WeatherApplier`) を `ServicesManager` に登録し、
 Core から届く `WorldState` のうち `weather` と `doWeatherCycle` だけを適用する。
-時刻・`ADVANCE_TIME`・スポーン・ボーダーは [WorldLifecycle](/integration/world-lifecycle) が担う。
+時刻・`ADVANCE_TIME`・スポーン・ボーダーは [WorldLifecycle](/integration/official/world-lifecycle) が担う。
 
 仕組みの全体像は [Integration とは](/integration/overview) を参照してほしい。
 

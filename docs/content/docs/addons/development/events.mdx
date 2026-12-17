@@ -1,0 +1,164 @@
+---
+title: イベント
+icon: Zap
+---
+
+MoripaFishingは、釣果・ワールド・天候・設定に関するBukkitイベントを発火します。
+いずれも`moripafishing-api`に含まれ、通常のBukkitリスナーで購読できます。
+
+| イベント | パッケージ | Cancellable | 発火タイミング |
+|---|---|---|---|
+| `AnglerFishDrawEvent` | `api.event.fishing` | ✘ | 魚の抽選の直前。`getPool()`の重みを変更すると、そのつりびとのその抽選に反映される。候補が空でも発火する |
+| `AnglerFishCaughtEvent` | `api.event.fishing` | ✔ | 釣り上げの確定直前。キャンセルするとバニラの釣り上げごと取り消される。`setCaughtFish`で釣果を差し替え可能 |
+| `AnglerFishCaughtResultEvent` | `api.event.fishing` | ✘ | 釣り上げ処理の完了後。通知・記録などの副作用はこちらを購読する |
+| `AnglerJoinTeleportEvent` | `api.event.angler` | ✔ | 参加時テレポートの実行直前（WorldLifecycle Integration が発火）。`setDestination`で移動先を変更可能 |
+| `FishingWorldLoadEvent` | `api.event.world` | ✘ | 定義済みの釣りワールドの Bukkit ワールドがロードされ、状態の適用を終えた後（Bukkit の `WorldLoadEvent` に追従。サーバー起動時点でロード済みのワールドと、`/mf reload` で新たに定義されたロード済みのワールドにも発火） |
+| `FishingWorldUnloadEvent` | `api.event.world` | ✘ | 定義済みの釣りワールドの Bukkit ワールドのアンロード時（Bukkit の `WorldUnloadEvent` に追従。プラグイン無効化時には発火しない） |
+| `FishingWorldCreateEvent` | `api.event.world` | ✘ | `createWorld` の成功後（作成したワールドの `FishingWorldLoadEvent` の後） |
+| `FishingWorldDeleteEvent` | `api.event.world` | ✔ | `deleteWorld` による削除の直前。キャンセルで削除中止 |
+| `FishingWorldDeletedEvent` | `api.event.world` | ✘ | 削除の完了後（ロード済みだった場合は `FishingWorldUnloadEvent` の後） |
+| `FishingWorldWeatherChangeEvent` | `api.event.world` | ✘ | 魚の抽選条件に使う天候 (`getWeather()`) の変化時。常にメインスレッドで発火し、リフレッシュ間隔ごとに検知する。初回の観測では発火しない |
+| `MoripaFishingReloadedEvent` | `api.event` | ✘ | `/mf reload`で設定・ワールド・レアリティ・魚・翻訳の再読み込みがすべて完了した後。設定由来の値をキャッシュしている場合はここで再取得する |
+
+パッケージはいずれも`party.morino.moripafishing.`配下です（例: `party.morino.moripafishing.api.event.fishing.AnglerFishCaughtEvent`）。
+
+## AnglerFishDrawEvent
+
+魚を抽選する直前に発生するイベントです。`getPool()`で抽選の候補（`FishDrawPool`）を取得し、レアリティや魚の重みを変更できます。
+変更はそのつりびとのその 1 回の抽選にだけ反映され、続く`AnglerFishCaughtEvent`には変更後の重みで抽選された釣果が渡されます。
+
+```kotlin
+import party.morino.moripafishing.api.event.fishing.AnglerFishDrawEvent
+
+class MyListener : Listener {
+    @EventHandler
+    fun onFishDraw(event: AnglerFishDrawEvent) {
+        // 雨の日は rare レアリティを 2 倍釣れやすくする
+        if (event.getWorld().getWeather() == WeatherType.RAINY) {
+            event.getPool().multiplyRarityWeight(RarityId("rare"), 2.0)
+        }
+    }
+}
+```
+
+重みの倍率と確率の倍率の違いや、餌限定の魚の作り方は [抽選確率の変更](/addons/development/draw-weights) を参照してください。
+
+## AnglerFishCaughtEvent
+
+つりびとが魚を釣ったときに発生するイベントです。キャンセルや釣果の差し替えができます。
+差し替えた釣果はアイテム化と後続の`AnglerFishCaughtResultEvent`に反映されます。
+
+```kotlin
+import party.morino.moripafishing.api.event.fishing.AnglerFishCaughtEvent
+
+class MyListener : Listener {
+    @EventHandler(ignoreCancelled = true)
+    fun onFishCaught(event: AnglerFishCaughtEvent) {
+        val angler = event.getAngler()
+        val caughtFish = event.getCaughtFish()
+
+        // 釣れた魚の情報を取得
+        val fishId = caughtFish.fish
+        val size = caughtFish.size
+        val rarity = caughtFish.rarity
+        val worth = caughtFish.worth
+
+        // つりびとの情報
+        val playerName = angler.getName()
+
+        // イベントのキャンセル（釣り上げ自体を取り消す）
+        // event.isCancelled = true
+
+        // 釣果の差し替え
+        // event.setCaughtFish(caughtFish.copy(worth = worth * 2))
+    }
+}
+```
+
+別の魚種に差し替える場合は、`caughtFish.copy(fish = ...)`を使わないでください。`copy`では魚種 ID だけが変わり、レアリティ・サイズ・価値は元の魚のまま残ります。
+差し替え先の魚を`FishDrawer#roll`で抽選し直し、`CaughtFish.of`で釣果を作り直します。
+
+```kotlin
+@EventHandler(ignoreCancelled = true)
+fun onFishCaught(event: AnglerFishCaughtEvent) {
+    val data = api.getFishManager().get(FishId("salmon")) ?: return
+    val caught = event.getCaughtFish()
+    val fish = api.getFishDrawer().roll(data)
+    event.setCaughtFish(CaughtFish.of(fish, caught.angler, caught.world))
+}
+```
+
+抽選の確率そのものを変えたい場合は、釣果を差し替えるよりも`AnglerFishDrawEvent`で重みを変更するほうが自然です。
+
+## AnglerFishCaughtResultEvent
+
+釣り上げ処理が完了した後に発生するモニター用途のイベントです。
+`AnglerFishCaughtEvent`がキャンセルされず、釣果のアイテム化まで完了した場合にのみ発火します。
+アナウンスやログ記録などの副作用はこちらを購読してください。
+
+```kotlin
+import party.morino.moripafishing.api.event.fishing.AnglerFishCaughtResultEvent
+
+class MyListener : Listener {
+    @EventHandler
+    fun onFishCaughtResult(event: AnglerFishCaughtResultEvent) {
+        val caughtFish = event.getCaughtFish()
+        // 確定した釣果に対する通知・記録など
+    }
+}
+```
+
+`CaughtFish` のフィールドは [CaughtFish](/addons/development/caught-fish) を参照してください。
+
+## ワールド関連のイベント
+
+釣りワールドのロード・アンロード・作成・削除・天候変化に対応するイベントです。
+いずれも `getWorldId()` で対象の `FishingWorldId` を取得できます。`FishingWorldDeleteEvent` だけが
+`Cancellable` を実装しており、削除を中止できます。
+
+```kotlin
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import party.morino.moripafishing.api.model.world.FishingWorldId
+import party.morino.moripafishing.api.event.world.FishingWorldDeleteEvent
+
+class ProtectWorldListener : Listener {
+    private val protected = setOf(FishingWorldId("protected_world"))
+
+    @EventHandler(ignoreCancelled = true)
+    fun onWorldDelete(event: FishingWorldDeleteEvent) {
+        if (event.getWorldId() in protected) {
+            event.isCancelled = true
+        }
+    }
+}
+```
+
+`FishingWorldWeatherChangeEvent` は `getOldWeather()` と `getNewWeather()` で変化前後の
+`WeatherType` を取得できます。常にメインスレッドで発火するため、ハンドラから Bukkit API をそのまま呼べます。
+
+## AnglerJoinTeleportEvent
+
+つりびとが参加して釣り場ワールドへテレポートする直前に発火します。`Cancellable` であるため
+テレポート自体を中止できるほか、`setDestination(LocationData)` で行き先を差し替えることもできます。
+
+```kotlin
+import party.morino.moripafishing.api.event.angler.AnglerJoinTeleportEvent
+
+@EventHandler
+fun onJoinTeleport(event: AnglerJoinTeleportEvent) {
+    val angler = event.getAngler()
+
+    // 行き先を変更する
+    event.setDestination(event.getDestination().copy(x = 100.0, z = 100.0))
+
+    // テレポート自体を中止する
+    // event.isCancelled = true
+}
+```
+
+## MoripaFishingReloadedEvent
+
+`/mf reload` で設定・ワールド・レアリティ・魚・翻訳の再読み込みがすべて完了した後に、メインスレッドで発火します。
+設定由来の値をキャッシュしているアドオンや、API の `register` で魚・レアリティを追加しているアドオンは、このイベントで再取得・再登録してください。
+

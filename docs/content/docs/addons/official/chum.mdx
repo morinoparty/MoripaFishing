@@ -7,7 +7,7 @@ icon: FishSymbol
 撒き餌の種類と効果は`config.yml`で定義するため、コードを書かずに「周囲でレアな魚が釣れやすくなる撒き餌」や「付けたときだけ釣れる魚がいる餌」を用意できます。
 
 この Addon は Core の公開 API（`moripafishing-api`）だけを利用します。魚を抽選する直前に発火する`AnglerFishDrawEvent`で、抽選の候補（`FishDrawPool`）の重みを変更しています。
-仕組みの詳細は[抽選確率の変更](/addons/draw-weights)を参照してください。
+仕組みの詳細は[抽選確率の変更](/addons/development/draw-weights)を参照してください。
 
 ## 導入
 
@@ -69,7 +69,7 @@ chums:
 ```
 
 `golden_carp`のような餌限定の魚は、魚の定義で`weight`を 0 にしておきます。重み 0 の魚は通常の抽選では釣れませんが、`fishWeights`で重みを与えると釣れるようになります。
-詳しくは[魚の定義](/format/data/fish)と[餌限定の魚](/addons/draw-weights#餌限定の魚)を参照してください。
+詳しくは[魚の定義](/format/data/fish)と[餌限定の魚](/addons/development/draw-weights#餌限定の魚)を参照してください。
 
 ### トップレベル
 

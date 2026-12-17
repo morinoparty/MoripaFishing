@@ -52,7 +52,7 @@ icon: FileCog
 - `refreshIntervalSeconds`: 釣りワールドの状態を決め直して適用させる間隔を秒単位で指定します。1 以上（デフォルト: `60`）
 - `defaultClimate`: ワールドごとの `climate` が `null` の場合に使う気候設定です。詳細は[気候](/format/config/climate)を参照
 
-`refreshIntervalSeconds`ごとに、Core はメインスレッドで各釣りワールドの天候・時刻などを決め直し、ロード済みのワールドへ Integration（[Weather](/integration/weather) / [WorldLifecycle](/integration/world-lifecycle)）を通じて適用させます。天候の変化（`FishingWorldWeatherChangeEvent`）もこの間隔で検知されます。`/mf reload` で値を変えると、新しい間隔でループを開始し直します。
+`refreshIntervalSeconds`ごとに、Core はメインスレッドで各釣りワールドの天候・時刻などを決め直し、ロード済みのワールドへ Integration（[Weather](/integration/official/weather) / [WorldLifecycle](/integration/official/world-lifecycle)）を通じて適用させます。天候の変化（`FishingWorldWeatherChangeEvent`）もこの間隔で検知されます。`/mf reload` で値を変えると、新しい間隔でループを開始し直します。
 
 ワールドボーダーの既定値は `config.json` ではなく、ワールドごとの設定（[ワールド設定](/format/data/world)の `border`）で指定します。
 

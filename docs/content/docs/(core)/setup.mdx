@@ -12,7 +12,7 @@ icon: Rocket
 | Minecraft | Paper 26.3 以降（開発とテストは Paper 26.3 で行っています） |
 | サーバー | Paper または Paper 互換サーバー（Purpur など） |
 | Java | 25 以降 |
-| 任意プラグイン | [WorldLifecycle 統合](/integration/world-lifecycle)（釣りワールドの作成に必須）、[Weather 統合](/integration/weather)、[Terra](https://modrinth.com/plugin/terra)（`terra` ジェネレーターを使う場合）。統合プラグインは MoripaFishing 本体に必須依存するため、本体と一緒に導入してください |
+| 任意プラグイン | [WorldLifecycle 統合](/integration/official/world-lifecycle)（釣りワールドの作成に必須）、[Weather 統合](/integration/official/weather)、[Terra](https://modrinth.com/plugin/terra)（`terra` ジェネレーターを使う場合）。統合プラグインは MoripaFishing 本体に必須依存するため、本体と一緒に導入してください |
 
 :::warning[注意]
 MoripaFishing は Paper プラグイン (`paper-plugin.yml`) として配布しています。Spigot サーバーには対応していません。
@@ -61,7 +61,7 @@ plugins/
 ```
 
 :::note
-釣りワールドを作成するには WorldLifecycle 統合プラグインが必要です。詳しくは [WorldLifecycle](/integration/world-lifecycle) を参照してください。
+釣りワールドを作成するには WorldLifecycle 統合プラグインが必要です。詳しくは [WorldLifecycle](/integration/official/world-lifecycle) を参照してください。
 :::
 
 ### 3. サーバーの起動
@@ -101,7 +101,7 @@ plugins/MoripaFishing/
 プラグイン導入後、釣り用のワールドを作成します。
 
 :::warning[注意]
-ワールドの作成には [WorldLifecycle 統合プラグイン](/integration/world-lifecycle) が必要です。未導入の場合、ジェネレーターの候補が表示されず、作成は `Failed to create world <id>.` で失敗します。
+ワールドの作成には [WorldLifecycle 統合プラグイン](/integration/official/world-lifecycle) が必要です。未導入の場合、ジェネレーターの候補が表示されず、作成は `Failed to create world <id>.` で失敗します。
 :::
 
 ```

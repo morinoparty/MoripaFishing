@@ -1,0 +1,32 @@
+---
+title: 独自の WorldStateApplier
+icon: Wrench
+---
+
+[WorldLifecycle Integration](/integration/official/world-lifecycle) と同じ仕組みで、Core が決めた状態を独自の方法で適用できます。
+`WorldStateApplier` は登録された全件が呼ばれるため、公式 Integration と併用できます。
+
+```kotlin
+class DaylightOnlyApplier : WorldStateApplier {
+    override fun apply(state: WorldState) {
+        // メインスレッドで呼ばれる。未ロードのワールドは無視する
+        val world = Bukkit.getWorld(state.worldKey) ?: return
+        world.setGameRule(GameRules.ADVANCE_TIME, state.doDaylightCycle)
+        // null は「変更しない」
+        state.time?.let { world.time = it }
+    }
+}
+
+class MyPlugin : JavaPlugin() {
+    override fun onEnable() {
+        server.servicesManager.register(
+            WorldStateApplier::class.java,
+            DaylightOnlyApplier(),
+            this,
+            ServicePriority.Normal,
+        )
+    }
+}
+```
+
+依存の宣言と型の制約は [Integration の作り方](/integration/development/getting-started)、`WorldState` の契約は [SPI](/integration/development/spi#worldstate-の契約) を参照してください。
