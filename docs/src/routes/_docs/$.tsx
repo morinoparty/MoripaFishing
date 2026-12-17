@@ -3,6 +3,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import { Suspense, use } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
+import { PageActions } from "@/components/page-actions";
 import { loadDocsIndex } from "@/lib/docs-index";
 import { appName } from "@/lib/shared";
 import { docs } from "@/lib/source";
@@ -44,6 +45,8 @@ function Content({ path }: { path: string }) {
         <DocsPage toc={toc} tableOfContent={{ style: "clerk" }}>
             <DocsTitle>{page.title}</DocsTitle>
             <DocsDescription>{page.description}</DocsDescription>
+            {/* fumadocs-mdx 16 から title は省略可能になったため、無いときはパスで代用する */}
+            <PageActions path={path} title={page.title ?? path} />
             <DocsBody>
                 <MDX components={useMDXComponents()} />
             </DocsBody>
