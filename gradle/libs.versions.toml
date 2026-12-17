@@ -24,6 +24,7 @@ cloudPaper = { group = "org.incendo", name = "cloud-paper", version.ref = "cloud
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 kaml = { group = "com.charleskorn.kaml", name = "kaml", version.ref = "kaml" }
 
+packetevents-api = { group = "com.github.retrooper", name = "packetevents-api", version.ref = "packetevents" }
 packetevents-spigot = { group = "com.github.retrooper", name = "packetevents-spigot", version.ref = "packetevents" }
 
 exp4j = { group = "net.objecthunter", name = "exp4j", version = "0.4.8" }

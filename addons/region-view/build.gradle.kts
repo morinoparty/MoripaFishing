@@ -10,8 +10,10 @@ plugins {
 dependencies {
     // Addon は公開アーティファクト (moripafishing-api) のみに依存する外部プラグイン想定。
     compileOnly(project(":api"))
-    // 実行時はサーバーに導入された PacketEvents プラグインを使うため、同梱しない
-    compileOnly(libs.packetevents.spigot)
+    // 実行時はサーバーに導入された PacketEvents プラグインを使うため、同梱しない。
+    // 使うのは API のクラスだけなので、推移的な依存 (netty など) は取得しない
+    compileOnly(libs.packetevents.api) { isTransitive = false }
+    compileOnly(libs.packetevents.spigot) { isTransitive = false }
 
     testImplementation(project(":api"))
 }
