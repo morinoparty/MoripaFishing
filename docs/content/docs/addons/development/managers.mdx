@@ -1,0 +1,73 @@
+---
+title: マネージャー
+icon: Wrench
+---
+
+APIインスタンスから以下のマネージャーを取得できます。
+
+| マネージャー | メソッド | 説明 |
+|---|---|---|
+| `ConfigManager` | `getConfigManager()` | プラグイン設定（`config.json`）の取得 |
+| `FishManager` | `getFishManager()` | 魚の登録・取得 |
+| `RarityManager` | `getRarityManager()` | レアリティの登録・取得 |
+| `FishDrawer` | `getFishDrawer()` | 魚の抽選 |
+| `WorldManager` | `getWorldManager()` | 釣り場ワールドの管理 |
+| `AnglerManager` | `getAnglerManager()` | つりびと（プレイヤー）の取得 |
+
+主なマネージャーのメソッドは次のとおりです。
+
+- `FishManager`: `getAll()` / `get(id)` / `getByRarity(rarity)` / `register(fish)` / `unregister(id)`
+- `RarityManager`: `getAll()` / `get(id)` / `register(rarity)` / `unregister(id)`
+- `FishDrawer`: `createPool(worldId)` / `draw(pool)` / `roll(fishData)`
+- `WorldManager`: `getDefaultWorldId()` / `getWorlds()` / `getWorld(id)` / `getWorldByKey(key)` / `getGeneratorIds()` / `createWorld(id, generatorId, generationLimit)` / `deleteWorld(id)` / `updateWorldConfig(config)` / `reload()`
+- `AnglerManager`: `getAngler(anglerId)` / `getOnlineAnglers()`
+
+`FishManager` / `RarityManager` の `register` は検証に失敗すると `IllegalArgumentException` を投げます。`register` で追加した定義は `/mf reload` で破棄されるため、必要なら `MoripaFishingReloadedEvent` で登録し直してください。
+
+`WorldManager` の取得系メソッドは任意のスレッドから呼べます。変更系 (`createWorld` / `deleteWorld` / `updateWorldConfig` / `reload`) はメインスレッドから呼んでください。
+独自の天候ソースは `ServicesManager` に登録します。詳細は [WeatherSource の登録](/addons/development/weather-source) を参照してください。
+
+## 使用例
+
+### 魚の一覧を取得する
+
+```kotlin
+val fishManager = api.getFishManager()
+val allFish = fishManager.getAll()
+allFish.forEach { fish ->
+    // displayName は Map<Locale, String> なので、ロケールを指定して取り出す
+    val name = fish.displayName[Locale.JAPAN] ?: fish.id.value
+    println("${fish.id.value}: $name")
+}
+```
+
+### レアリティ別に魚を取得する
+
+```kotlin
+val fishManager = api.getFishManager()
+val rarityId = RarityId("legendary")
+val legendaryFish = fishManager.getByRarity(rarityId)
+```
+
+### つりびとの情報を取得する
+
+`AnglerId` はプレイヤーの Minecraft UUID そのもので、JSON では UUID 文字列になります。
+`getAngler` は存在確認をせずに常に `Angler` を返します。オフラインのつりびとでは `getWorld()` と `getLocation()` が `null` になります。
+
+```kotlin
+val anglerManager = api.getAnglerManager()
+val angler = anglerManager.getAngler(AnglerId(player.uniqueId))
+println("Name: ${angler.getName()}")
+println("World: ${angler.getWorld()?.getId()?.value}")
+```
+
+### 魚を抽選する
+
+`createPool` で釣りワールドの抽選の候補を作り、`draw` に渡して抽選します。候補の重みを変更してから渡すこともできます。詳しくは [抽選確率の変更](/addons/development/draw-weights) を参照してください。
+
+```kotlin
+val drawer = api.getFishDrawer()
+val fish = drawer.draw(drawer.createPool(FishingWorldId("default"))) ?: return
+println("${fish.data.id.value} (${fish.rarity.id.value}): ${fish.size}cm, worth ${fish.worth}")
+```
+

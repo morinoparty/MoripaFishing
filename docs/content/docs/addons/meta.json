@@ -3,5 +3,10 @@
   "icon": "Puzzle",
   "description": "MoripaFishing Core を利用して機能拡張するアドオン向け情報です。",
   "root": true,
-  "pages": ["api-guide", "fish-manager", "draw-weights", "caught-fish", "catch-announce", "chum", "region-view"]
+  "pages": [
+    "---公式アドオン---",
+    "...official",
+    "---アドオン開発---",
+    "...development"
+  ]
 }

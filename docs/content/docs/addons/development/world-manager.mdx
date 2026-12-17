@@ -1,0 +1,62 @@
+---
+title: WorldManager
+icon: Globe
+---
+
+`WorldManager` から釣りワールドの取得・設定の変更・作成を行う方法を解説します。APIの取得方法は [はじめに](/addons/development/getting-started) を参照してください。
+
+## ワールドの一覧を取得する
+
+`getWorlds()` と `getWorld(id)` は、設定ファイルが存在する **定義済み** の釣りワールドを返します。
+対応する Bukkit ワールドがロードされているかどうかは `Bukkit.getWorld(world.getWorldKey())` で確認します。
+
+```kotlin
+val worldManager = api.getWorldManager()
+worldManager.getWorlds().forEach { world ->
+    val loaded = Bukkit.getWorld(world.getWorldKey()) != null
+    println("World: ${world.getId().value} / ${world.getWeather()} / loaded=$loaded")
+}
+```
+
+## Bukkit ワールドから釣りワールドを引く
+
+Bukkit ワールドが釣りワールドかどうかは、キーで `getWorldByKey` を引いて判定します。
+
+```kotlin
+val fishingWorld = api.getWorldManager().getWorldByKey(player.world.key)
+if (fishingWorld != null) {
+    player.sendMessage("ここは釣りワールド ${fishingWorld.getId().value} です (天候: ${fishingWorld.getWeather()})")
+}
+```
+
+## ワールドの設定を変更する
+
+`FishingWorld` は読み取り専用です。設定を変えるには、`getConfig()` の値をもとに新しい設定を作り、
+メインスレッドから `updateWorldConfig` に渡します。保存とロード済みワールドへの適用が即座に行われます。
+
+```kotlin
+val worldManager = api.getWorldManager()
+val world = worldManager.getWorld(FishingWorldId("default")) ?: return
+val config = world.getConfig()
+worldManager.updateWorldConfig(
+    config.copy(
+        spawn = SpawnPoint(0.0, 70.0, 0.0, 90f, 0f),
+        border = BorderConfig(centerX = 0.0, centerZ = 0.0, size = 200.0),
+    ),
+)
+```
+
+## ワールドを作成する
+
+ワールド作成の実体は [WorldLifecycle Integration](/integration/official/world-lifecycle) が提供します。
+未導入の環境では `createWorld` が `false` を返し、`getGeneratorIds()` は空を返します。
+サーバーの起動完了 (`ServerLoadEvent`) 前に呼んだ `createWorld` も `false` を返すため、`onEnable` からではなく起動後に呼んでください。
+
+```kotlin
+val worldManager = api.getWorldManager()
+val generatorIds = worldManager.getGeneratorIds()
+// メインスレッドから呼ぶ
+// 生成後に Y 40..120 の外と、ボーダーから 32 ブロックより外を削る。削らない場合は null を渡す
+val created = worldManager.createWorld(FishingWorldId("my_world"), "terra", GenerationLimit(40, 120, 32))
+```
+

@@ -6,7 +6,7 @@ icon: Fish
 [Dokka APIリファレンス](https://fishing.plugin.morino.party/dokka/api/party.morino.moripafishing.api.core.fish/-fish-manager/index.html)
 
 FishManagerは、魚データの登録・取得を行うマネージャーです。
-アドオンからは`MoripaFishingAPI#getFishManager()`でインスタンスを取得できます。APIの取得方法は[API利用ガイド](/addons/api-guide)を参照してください。
+アドオンからは`MoripaFishingAPI#getFishManager()`でインスタンスを取得できます。APIの取得方法は[はじめに](/addons/development/getting-started)を参照してください。
 
 ## 主なメソッド
 
@@ -51,7 +51,7 @@ FishManagerは起動時と`/mf reload`のたびに、`fish/`配下のJSONを読�
 
 `conditions.world`と`conditions.weather`はどちらも空であれば「条件なし」として扱われます。天候が分からない釣りワールド（未定義のワールドなど）では、天候条件付きの魚は候補から外れます。
 
-候補の重みの変更方法は [抽選確率の変更](/addons/draw-weights) を参照してください。
+候補の重みの変更方法は [抽選確率の変更](/addons/development/draw-weights) を参照してください。
 
 ```kotlin
 val drawer = api.getFishDrawer()

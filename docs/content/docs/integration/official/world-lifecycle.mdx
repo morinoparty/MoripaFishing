@@ -11,7 +11,7 @@ Core (`MoripaFishing`) に依存する公式 Integration。以下の機能を提
 - **ワールドの作成・アンロード** (`BukkitWorldLifecycle`): ジェネレーター定義を使った釣りワールドの作成と、削除時のアンロード
 - プレイヤーの **参加時テレポート**: 参加したプレイヤーを釣りワールドのスポーン地点へ移動
 
-Core 自体は Bukkit ワールドへ一切書き込みません。本 Integration と [Weather](/integration/weather) を
+Core 自体は Bukkit ワールドへ一切書き込みません。本 Integration と [Weather](/integration/official/weather) を
 導入しない限り、ワールドの時刻・ゲームルール・スポーン・ボーダーは変更されません。
 仕組みの全体像は [Integration とは](/integration/overview) を参照してください。
 
@@ -130,32 +130,4 @@ onlyFirstJoin: false
 - `join-teleport.yml` の読み込みに失敗した場合は警告を出して既定値で続行します
 - `enabled` が `false` の場合はリスナー自体を登録しません
 
-## 独自の `WorldStateApplier` を書く
-
-本 Integration と同じ仕組みで、Core が決めた状態を独自の方法で適用できます。
-`WorldStateApplier` は登録された全件が呼ばれるため、公式 Integration と併用できます。
-
-```kotlin
-class DaylightOnlyApplier : WorldStateApplier {
-    override fun apply(state: WorldState) {
-        // メインスレッドで呼ばれる。未ロードのワールドは無視する
-        val world = Bukkit.getWorld(state.worldKey) ?: return
-        world.setGameRule(GameRules.ADVANCE_TIME, state.doDaylightCycle)
-        // null は「変更しない」
-        state.time?.let { world.time = it }
-    }
-}
-
-class MyPlugin : JavaPlugin() {
-    override fun onEnable() {
-        server.servicesManager.register(
-            WorldStateApplier::class.java,
-            DaylightOnlyApplier(),
-            this,
-            ServicePriority.Normal,
-        )
-    }
-}
-```
-
-依存の宣言・型の制約・`WorldState` の契約は [Integration とは](/integration/overview#integration-の作り方) を参照してください。
+独自の方法で状態を適用したい場合は [独自の WorldStateApplier](/integration/development/custom-applier) を参照してください。

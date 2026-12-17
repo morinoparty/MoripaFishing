@@ -1,0 +1,54 @@
+---
+title: Integration の作り方
+icon: Rocket
+---
+
+Integration は Core に必須依存し、Core が決めた値を Bukkit ワールドへ適用する SPI の実装を `ServicesManager` に登録するプラグインです。
+仕組みの全体像は [Integration とは](/integration/overview) を参照してください。
+
+## 依存の宣言
+
+Integration は Core に必須依存し、Core の後にロードされます。
+
+```kotlin title="build.gradle.kts"
+dependencies {
+    // SPI を含む Core の公開 API。実行時は Core 本体のクラスを使うため、jar に同梱 (shade) しない
+    compileOnly("party.morino:moripafishing-api:<version>")
+    compileOnly("io.papermc.paper:paper-api:<version>")
+}
+
+paperPluginYaml {
+    dependencies {
+        // Core の後にロードし、join-classpath (既定で有効) で Core のクラスを参照する
+        server("MoripaFishing", PaperPluginYaml.Load.BEFORE, required = true)
+    }
+}
+```
+
+`:api` (`moripafishing-api`) を Integration の jar に同梱してはいけません。
+同梱すると SPI のインターフェースが Core と別のクラスローダーで読み込まれ、Core から別の型として扱われるためです。
+
+## サービスの登録
+
+SPI の実装は Bukkit の `ServicesManager` に登録します。
+登録はプラグインの無効化時に Bukkit が自動で解除するため、解除処理を書く必要はありません。
+
+```kotlin
+override fun onEnable() {
+    server.servicesManager.register(WorldStateApplier::class.java, MyApplier(), this, ServicePriority.Normal)
+}
+```
+
+Core はサービスを使うたびに `ServicesManager` から引き直します。後から登録・解除されたサービスも、次のリフレッシュから反映されます。
+
+## 型の制約
+
+Integration が Kotlin 標準ライブラリを同梱していても安全に呼べるよう、SPI のシグネチャには
+`:api` の型・`Key`・`String`・Java のプリミティブとそのボックス型・`java.util` のコレクションだけを使っています。
+Kotlin の関数型・`Pair`・`Result`・value class・inline 関数は使いません。
+
+Integration 側でも、`:api` のクラスのコンストラクタを既定引数を省略して呼ばないでください。
+既定引数付きコンストラクタの合成オーバーロードは `kotlin.jvm.internal.DefaultConstructorMarker` を引数に取るため、
+Integration が同梱した標準ライブラリのクラスとして解決されるとリンクに失敗します。
+データクラスの `copy(...)` や既定引数付きの関数は、合成メソッドの引数が `Object` なので影響を受けず、呼んで構いません。
+

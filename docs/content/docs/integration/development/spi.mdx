@@ -1,0 +1,48 @@
+---
+title: SPI
+icon: Cable
+---
+
+## SPI 一覧
+
+SPI はすべて `party.morino.moripafishing.api.core.world.spi` パッケージにあります。
+
+| インターフェース | 使われ方 | 役割 |
+|---|---|---|
+| `WorldStateApplier` | 登録された **全件** が呼ばれる | Core が決めた `WorldState` を Bukkit ワールドへ適用する。各実装は担当する項目だけを見る |
+| `WorldLifecycle` | **最優先の 1 件** だけが使われる | Bukkit ワールドの作成 (`createWorld`)・アンロード (`unloadWorld`)・ジェネレーター ID の列挙 |
+| `WeatherSource` | `key` が一致する **最優先の 1 件** | 天候の方針 `external` から参照される外部天候ソース。詳細は [WeatherSource](/addons/development/weather-source) |
+
+## `WorldState` の契約
+
+`WorldState` は、ある釣りワールドのあるべき状態です。
+
+| フィールド | 意味 |
+|---|---|
+| `worldId` / `worldKey` | 釣りワールドの ID と、対応する Bukkit ワールドのキー |
+| `weather` | 適用する天候。`null` は「天候を変更しない」 |
+| `doWeatherCycle` | ゲームルール `ADVANCE_WEATHER` の値 (`weather == null` のとき `true`) |
+| `time` | 適用するワールド時刻 (`0..23999`)。`null` は「時刻を変更しない」 |
+| `doDaylightCycle` | ゲームルール `ADVANCE_TIME` の値 (`time == null` のとき `true`) |
+| `border` | 適用するワールドボーダー。`null` は「ボーダーを変更しない」 |
+| `spawn` | 適用するスポーン地点 |
+
+- Core は定期リフレッシュ・ワールドのロード時・設定の変更時に、毎回 **全項目** を送ります。差分ではありません。
+- 適用は **冪等** にしてください。同じ状態が何度届いても結果が変わらないようにします。
+- `null` の項目には触れないでください。ただし `weather == null` のときは、その Integration が以前に駆動していた演出 (例: CLOUDY の天井) だけを解除して構いません。
+- ゲームルールの値は Core が決めます。Integration は受け取った値をそのまま書き込みます。
+- 対象の Bukkit ワールドが未ロードのときは何もしません。
+
+## スレッド
+
+- `WorldStateApplier.apply`・`WorldLifecycle.createWorld`・`WorldLifecycle.unloadWorld` は **メインスレッド** から呼ばれます。
+- `WorldLifecycle.getGeneratorIds` (コマンドの補完などから呼ばれる) と `WeatherSource.getWeather` は **任意のスレッド** から呼ばれます。スレッドセーフに実装し、Bukkit API を直接呼ばないでください。
+
+## 例外
+
+SPI 実装が投げた例外は Core が受け止め、登録元プラグイン名付きで警告したうえで失敗として扱います。
+
+- `WorldStateApplier.apply`: その実装の適用だけが失敗し、他の実装への適用は続きます。
+- `WorldLifecycle`: `getGeneratorIds` は空、`createWorld` / `unloadWorld` は `false` として扱います。
+- `WeatherSource.getWeather`: 内蔵の天候カレンダー (`random` の既定値) で代わりに決めます。警告は成功するまで一度だけ出ます。
+
