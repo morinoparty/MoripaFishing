@@ -8,7 +8,7 @@ export function baseOptions(): BaseLayoutProps {
             title: (
                 <>
                     <img
-                        src={`${import.meta.env.BASE_URL}favicon.svg`}
+                        src={`${import.meta.env.BASE_URL}icon.svg`}
                         alt=""
                         width={28}
                         height={28}
