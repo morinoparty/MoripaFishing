@@ -2,6 +2,7 @@ import { llms, loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
 import {
     BookOpen,
+    Box,
     Calculator,
     CloudRain,
     Code,
@@ -33,6 +34,7 @@ import { docsRoute } from "./shared";
 // source はブラウザでも読み込まれるため、全アイコンを含む lucideIconsPlugin は使わず、使うものだけをここに追加する
 const icons = {
     BookOpen,
+    Box,
     Calculator,
     CloudRain,
     Code,

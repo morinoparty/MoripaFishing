@@ -20,6 +20,7 @@ val paperPluginModules =
         ":integrations:world-lifecycle",
         ":addons:catch-announce",
         ":addons:chum",
+        ":addons:region-view",
     )
 
 // subprojects {} 内の `libs` はサブプロジェクト側のアクセサに解決され、評価前で未登録のため、ルートのカタログを捕捉しておく
