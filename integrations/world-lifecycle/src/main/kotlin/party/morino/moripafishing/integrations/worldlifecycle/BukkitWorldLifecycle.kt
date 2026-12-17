@@ -3,6 +3,7 @@ package party.morino.moripafishing.integrations.worldlifecycle
 import net.kyori.adventure.key.Key
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
+import org.bukkit.World
 import org.bukkit.WorldCreator
 import org.bukkit.WorldType
 import org.bukkit.event.EventHandler
@@ -26,10 +27,12 @@ import java.util.logging.Logger
  *
  * @property repository ジェネレーター定義
  * @property logger ログの出力先
+ * @property worldFactory ワールドを作る関数。作成中に `WorldInitEvent` を発火すること (既定: `Bukkit.createWorld`)
  */
 internal class BukkitWorldLifecycle(
     private val repository: GeneratorRepository,
     private val logger: Logger,
+    private val worldFactory: (WorldCreator) -> World? = Bukkit::createWorld,
 ) : WorldLifecycle,
     Listener {
     // 作成中のワールドに追加するポピュレーター (ワールドキーの文字列ごと)。NamespacedKey と Key はハッシュが一致しないため文字列で引く
@@ -54,7 +57,7 @@ internal class BukkitWorldLifecycle(
         TrimBounds.of(border, generationLimit)?.let { pendingTrims[worldKey.asString()] = TrimPopulator(it) }
         val world =
             try {
-                Bukkit.createWorld(creator)
+                worldFactory(creator)
             } finally {
                 pendingTrims.remove(worldKey.asString())
             }
