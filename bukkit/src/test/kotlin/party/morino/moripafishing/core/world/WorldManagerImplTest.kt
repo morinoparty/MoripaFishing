@@ -21,7 +21,9 @@ import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.plugin.PluginMock
 import party.morino.moripafishing.api.config.climate.ClimateConfig
 import party.morino.moripafishing.api.config.climate.WeatherPolicy
+import party.morino.moripafishing.api.config.world.BorderConfig
 import party.morino.moripafishing.api.config.world.FishingWorldConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.config.world.WorldBinding
 import party.morino.moripafishing.api.core.world.spi.WeatherSource
 import party.morino.moripafishing.api.core.world.spi.WorldLifecycle
@@ -173,7 +175,7 @@ class WorldManagerImplTest {
         manager.enable()
         manager.start()
 
-        assertTrue(manager.createWorld(FishingWorldId("fresh"), "normal"))
+        assertTrue(manager.createWorld(FishingWorldId("fresh"), "normal", null))
 
         assertTrue(file("fresh").exists())
         assertEquals(WorldBinding.Managed(generator = "normal"), manager.getWorld(FishingWorldId("fresh"))!!.getConfig().world)
@@ -183,12 +185,41 @@ class WorldManagerImplTest {
     }
 
     @Test
+    fun `createWorld stores the generation limit and passes it to the lifecycle`() {
+        manager.enable()
+        manager.start()
+        val limit = GenerationLimit(40, 120)
+
+        assertTrue(manager.createWorld(FishingWorldId("limited"), "void", limit))
+
+        val binding = manager.getWorld(FishingWorldId("limited"))!!.getConfig().world as WorldBinding.Managed
+        assertEquals(limit, binding.generationLimit)
+        assertEquals(BorderConfig() to limit, lifecycle.trims[key("limited")])
+    }
+
+    @Test
+    fun `start passes the stored border and generation limit to the lifecycle`() {
+        val border = BorderConfig(10.0, -20.0, 64.0)
+        val limit = GenerationLimit(-10, 80)
+        store.save(
+            FishingWorldConfig(
+                FishingWorldId("stored"),
+                world = WorldBinding.Managed(generator = "void", border = border, generationLimit = limit),
+            ),
+        )
+        manager.enable()
+        manager.start()
+
+        assertEquals(border to limit, lifecycle.trims[key("stored")])
+    }
+
+    @Test
     fun `createWorld rolls back when the lifecycle fails`() {
         manager.enable()
         manager.start()
         lifecycle.failCreate = true
 
-        assertFalse(manager.createWorld(FishingWorldId("failed"), "void"))
+        assertFalse(manager.createWorld(FishingWorldId("failed"), "void", null))
 
         assertFalse(file("failed").exists())
         assertNull(manager.getWorld(FishingWorldId("failed")))
@@ -198,9 +229,9 @@ class WorldManagerImplTest {
     @Test
     fun `createWorld rejects duplicates, invalid ids and unknown generators`() {
         startWith("taken")
-        assertFalse(manager.createWorld(FishingWorldId("taken"), "void"))
-        assertFalse(manager.createWorld(FishingWorldId("Bad Id"), "void"))
-        assertFalse(manager.createWorld(FishingWorldId("other"), "unknown"))
+        assertFalse(manager.createWorld(FishingWorldId("taken"), "void", null))
+        assertFalse(manager.createWorld(FishingWorldId("Bad Id"), "void", null))
+        assertFalse(manager.createWorld(FishingWorldId("other"), "unknown", null))
         assertTrue(lifecycle.created.isEmpty())
         assertFalse(file("other").exists())
     }
@@ -332,7 +363,7 @@ class WorldManagerImplTest {
         assertTrue(manager.updateWorldConfig(renamed))
         assertEquals(mapOf(Locale.JAPAN to "改名"), names.names[named.toTranslateKey()])
 
-        assertTrue(manager.createWorld(FishingWorldId("fresh"), "void"))
+        assertTrue(manager.createWorld(FishingWorldId("fresh"), "void", null))
         assertTrue(names.names.containsKey(FishingWorldId("fresh").toTranslateKey()))
 
         assertTrue(manager.deleteWorld(FishingWorldId("fresh")))
@@ -366,7 +397,7 @@ class WorldManagerImplTest {
     fun `createWorld before start is rejected and leaves nothing behind`() {
         manager.enable()
 
-        assertFalse(manager.createWorld(FishingWorldId("early"), "void"))
+        assertFalse(manager.createWorld(FishingWorldId("early"), "void", null))
 
         assertFalse(file("early").exists())
         assertTrue(lifecycle.created.isEmpty())
@@ -437,7 +468,7 @@ class WorldManagerImplTest {
 
         assertNotNull(applier.last("after"))
         assertTrue(manager.getGeneratorIds().isEmpty())
-        assertFalse(manager.createWorld(FishingWorldId("fresh"), "void"))
+        assertFalse(manager.createWorld(FishingWorldId("fresh"), "void", null))
         assertFalse(file("fresh").exists())
         assertFalse(manager.deleteWorld(FishingWorldId("after")))
         assertTrue(file("after").exists())

@@ -13,6 +13,7 @@ import org.incendo.cloud.paper.util.sender.PlayerSource
 import org.incendo.cloud.paper.util.sender.Source
 import party.morino.moripafishing.api.config.world.BorderConfig
 import party.morino.moripafishing.api.config.world.FishingWorldConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.config.world.WorldBinding
 import party.morino.moripafishing.api.core.world.FishingWorld
 import party.morino.moripafishing.api.core.world.WorldManager
@@ -72,15 +73,27 @@ internal class WorldCommand(
         player.teleportAsync(destination)
     }
 
-    @Command("create <id> <generator>")
+    @Command("create <id> <generator> [minY] [maxY]")
     @Permission("moripafishing.command.world.create")
     fun create(
         source: Source,
         @Argument("id") id: String,
         @Argument(value = "generator", suggestions = "generatorIds") generator: String,
+        @Argument("minY") minY: Int?,
+        @Argument("maxY") maxY: Int?,
     ) {
+        // Y 範囲を指定した場合だけ、生成後にボーダーと Y 範囲の外を削る
+        val limit =
+            when {
+                minY == null && maxY == null -> null
+                minY != null && maxY != null && minY <= maxY -> GenerationLimit(minY, maxY)
+                else -> {
+                    source.source().sendRichMessage("<red>Specify both minY and maxY, with minY <= maxY.")
+                    return
+                }
+            }
         // 検証 (重複・不正な ID・ジェネレーター) は WorldManager が行い、失敗理由をサーバーログに出す
-        val created = worlds().createWorld(FishingWorldId(id), generator)
+        val created = worlds().createWorld(FishingWorldId(id), generator, limit)
         source.source().sendRichMessage(
             if (created) "<green>Created world <id>." else "<red>Failed to create world <id>. See the server log.",
             Placeholder.unparsed("id", id),

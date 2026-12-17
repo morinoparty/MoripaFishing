@@ -49,15 +49,17 @@ Core 自体は Bukkit ワールドへ一切書き込みません。本 Integrati
 
 `BukkitWorldLifecycle` は Core の `WorldLifecycle` SPI を実装します。
 
-- `createWorld(worldKey, generatorId)`: ジェネレーター定義から `WorldCreator` を組み立てて `Bukkit.createWorld` を呼びます。
+- `createWorld(worldKey, generatorId, border, generationLimit)`: ジェネレーター定義から `WorldCreator` を組み立てて `Bukkit.createWorld` を呼びます。
   同じキーのワールドが既にある場合やジェネレーター ID が不明な場合は何もせず `false` を返します。
+  `generationLimit` が `null` でなければ、`WorldInitEvent` でワールドのポピュレーターの最後に `TrimPopulator` を追加し、生成後のチャンクから `border` の外と Y 範囲の外を空気にします。
+  ジェネレーターを包まないため、Terra のように自身のジェネレーターかどうかを判定するプラグインでも本来の機能 (NMS の生成器やリロードなど) を保てます。
 - `unloadWorld(worldKey)`: ワールドを保存せずにアンロードします。未ロードの場合やアンロードに失敗した場合 (プレイヤーが残っているなど) は `false` を返します。
 - `getGeneratorIds()`: 読み込んだジェネレーター ID の一覧を返します。
 
 Core は次の場面でこれらを呼びます。
 
 - サーバー起動後 (`ServerLoadEvent`): 定義済みで未ロードの管理ワールドを、ワールド設定の `world.generator` で作成する (外部ワールドは作成しない)
-- `/mf world create <id> <generator>`: 新しい釣りワールドを定義して作成する。補完候補は `getGeneratorIds()` から供給される
+- `/mf world create <id> <generator> [minY] [maxY]`: 新しい釣りワールドを定義して作成する。補完候補は `getGeneratorIds()` から供給される
 - `/mf world delete <world>`: ロード済みの釣りワールドをアンロードしてから定義を削除する
 
 ## ジェネレーター定義

@@ -19,6 +19,8 @@ sealed interface WorldBinding {
      * @property generator ワールド作成時に使うジェネレーター ID (`WorldLifecycle` が提供する ID)。作成時のみ参照する
      * @property spawn スポーン地点
      * @property border ワールドボーダー。`null` の場合 MoripaFishing はボーダーを管理しない
+     * @property generationLimit 生成後にチャンクを削る範囲。[border] の外と Y 範囲の外を空にする。
+     *   `null` の場合は削らない。ワールドを開くときに参照するため、変更は再起動後に生成されるチャンクから反映される
      */
     @Serializable
     @SerialName("managed")
@@ -26,6 +28,7 @@ sealed interface WorldBinding {
         val generator: String = "void",
         val spawn: SpawnPoint = DEFAULT_SPAWN,
         val border: BorderConfig? = BorderConfig(),
+        val generationLimit: GenerationLimit? = null,
     ) : WorldBinding
 
     /**

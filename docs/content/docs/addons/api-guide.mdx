@@ -122,7 +122,7 @@ APIインスタンスから以下のマネージャーを取得できます。
 - `FishManager`: `getAll()` / `get(id)` / `getByRarity(rarity)` / `register(fish)` / `unregister(id)`
 - `RarityManager`: `getAll()` / `get(id)` / `register(rarity)` / `unregister(id)`
 - `FishDrawer`: `createPool(worldId)` / `draw(pool)` / `roll(fishData)`
-- `WorldManager`: `getDefaultWorldId()` / `getWorlds()` / `getWorld(id)` / `getWorldByKey(key)` / `getGeneratorIds()` / `createWorld(id, generatorId)` / `deleteWorld(id)` / `updateWorldConfig(config)` / `reload()`
+- `WorldManager`: `getDefaultWorldId()` / `getWorlds()` / `getWorld(id)` / `getWorldByKey(key)` / `getGeneratorIds()` / `createWorld(id, generatorId, generationLimit)` / `deleteWorld(id)` / `updateWorldConfig(config)` / `reload()`
 - `AnglerManager`: `getAngler(anglerId)` / `getOnlineAnglers()`
 
 `FishManager` / `RarityManager` の `register` は検証に失敗すると `IllegalArgumentException` を投げます。`register` で追加した定義は `/mf reload` で破棄されるため、必要なら `MoripaFishingReloadedEvent` で登録し直してください。
@@ -225,7 +225,8 @@ worldManager.updateWorldConfig(
 val worldManager = api.getWorldManager()
 val generatorIds = worldManager.getGeneratorIds()
 // メインスレッドから呼ぶ
-val created = worldManager.createWorld(FishingWorldId("my_world"), "terra")
+// 生成後に Y 40..120 とボーダーの外を削る。削らない場合は null を渡す
+val created = worldManager.createWorld(FishingWorldId("my_world"), "terra", GenerationLimit(40, 120))
 ```
 
 ## WeatherSource の登録

@@ -2,6 +2,7 @@ package party.morino.moripafishing.testing
 
 import net.kyori.adventure.key.Key
 import party.morino.moripafishing.api.config.world.FishingWorldConfig
+import party.morino.moripafishing.api.config.world.GenerationLimit
 import party.morino.moripafishing.api.core.world.FishingWorld
 import party.morino.moripafishing.api.core.world.WorldManager
 import party.morino.moripafishing.api.model.world.FishingWorldId
@@ -30,6 +31,7 @@ internal class FakeWorldManager(
     override fun createWorld(
         id: FishingWorldId,
         generatorId: String,
+        generationLimit: GenerationLimit?,
     ): Boolean = false
 
     override fun deleteWorld(id: FishingWorldId): Boolean = false

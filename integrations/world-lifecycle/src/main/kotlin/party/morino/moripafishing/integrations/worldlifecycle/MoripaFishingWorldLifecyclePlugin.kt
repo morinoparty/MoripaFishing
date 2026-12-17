@@ -15,7 +15,7 @@ import java.io.File
  * コア (`MoripaFishing`) に依存してその後にロードされ、`ServicesManager` に次を登録する。
  * 登録は本プラグインの無効化時に自動で解除される。
  *
- * - [BukkitWorldLifecycle] (`WorldLifecycle`): ジェネレーター定義を使った釣りワールドの作成・アンロード
+ * - [BukkitWorldLifecycle] (`WorldLifecycle`): ジェネレーター定義を使った釣りワールドの作成・アンロードと、生成後のチャンクの削り込み
  * - [EnvironmentApplier] (`WorldStateApplier`): 時刻・`ADVANCE_TIME`・ワールドボーダー・スポーンの適用
  *
  * あわせて、参加時に釣りワールドのスポーンへテレポートする機能 ([JoinTeleportListener]) を提供する。
@@ -27,9 +27,11 @@ open class MoripaFishingWorldLifecyclePlugin : JavaPlugin() {
     override fun onEnable() {
         val repository = GeneratorRepository(File(dataFolder, "generator"), logger)
         repository.load()
+        val lifecycle = BukkitWorldLifecycle(repository, logger)
+        server.pluginManager.registerEvents(lifecycle, this)
         server.servicesManager.register(
             WorldLifecycle::class.java,
-            BukkitWorldLifecycle(repository, logger),
+            lifecycle,
             this,
             ServicePriority.Normal,
         )

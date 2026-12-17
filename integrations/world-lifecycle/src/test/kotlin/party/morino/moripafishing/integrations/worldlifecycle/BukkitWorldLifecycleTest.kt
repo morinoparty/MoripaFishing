@@ -53,13 +53,13 @@ class BukkitWorldLifecycleTest {
 
     @Test
     fun `an unknown generator is rejected`() {
-        assertFalse(lifecycle.createWorld(worldKey, "nonexistent"))
+        assertFalse(lifecycle.createWorld(worldKey, "nonexistent", null, null))
     }
 
     @Test
     fun `an existing world is not created again`() {
         addWorld()
-        assertFalse(lifecycle.createWorld(worldKey, "void"))
+        assertFalse(lifecycle.createWorld(worldKey, "void", null, null))
     }
 
     @Test

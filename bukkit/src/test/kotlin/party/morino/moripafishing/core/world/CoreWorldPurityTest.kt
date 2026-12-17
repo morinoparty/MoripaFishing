@@ -101,7 +101,7 @@ class CoreWorldPurityTest {
 
     @Test
     fun `createWorld fails without a lifecycle and writes no file`() {
-        assertFalse(manager.createWorld(FishingWorldId("new_world"), "void"))
+        assertFalse(manager.createWorld(FishingWorldId("new_world"), "void", null))
         assertFalse(File(directory, "new_world.json").exists())
     }
 
