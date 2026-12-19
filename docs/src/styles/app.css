@@ -3,7 +3,7 @@
 @import "fumadocs-ui/css/preset.css";
 
 /* fumadocs-ui の色を chlorophyll の colorPalette (既定は mori) に合わせる (トークンは tokens.css で定義される) */
-/* 本文色は chlorophyll の colorPalette.fg (step12 にパレットの色味 step11 を混ぜた色) を使う */
+/* 本文色は MineAuth と同じくパレットの step12 を使う (chlorophyll の colorPalette.fg は step11 を混ぜた明るい色のため使わない) */
 /* 背景・補足テキスト・枠線などは MineAuth のドキュメント (mineauth.plugin.morino.party) と同じ見た目になるよう、パレットの段階を直接参照する */
 /* --color-fd-muted と --color-fd-border は MineAuth と同じく fumadocs-ui の既定値 (neutral.css) のままにする */
 /* ダークモードは提供しない (ライトテーマ固定) */
@@ -12,22 +12,22 @@
     --color-fd-secondary: var(--mpc-colors-color-palette-3);
     --color-fd-secondary-hover: var(--mpc-colors-color-palette-4);
 
-    --color-fd-foreground: var(--mpc-colors-color-palette-fg);
+    --color-fd-foreground: var(--mpc-colors-color-palette-12);
     /* chlorophyll に同じ値のトークンがないため、MineAuth の補足テキストの値をそのまま使う */
     --color-fd-muted-foreground: #49454f;
     --color-fd-secondary-foreground: var(--mpc-colors-color-palette-11);
 
-    --color-fd-primary: var(--mpc-colors-color-palette-fg);
+    --color-fd-primary: var(--mpc-colors-color-palette-12);
     --color-fd-primary-foreground: var(--mpc-colors-color-palette-11);
 
     --color-fd-card: var(--mpc-colors-color-palette-1);
-    --color-fd-card-foreground: var(--mpc-colors-color-palette-fg);
+    --color-fd-card-foreground: var(--mpc-colors-color-palette-12);
 
     --color-fd-popover: var(--mpc-colors-color-palette-2);
-    --color-fd-popover-foreground: var(--mpc-colors-color-palette-fg);
+    --color-fd-popover-foreground: var(--mpc-colors-color-palette-12);
 
     --color-fd-accent: var(--mpc-colors-color-palette-3);
-    --color-fd-accent-foreground: var(--mpc-colors-color-palette-fg);
+    --color-fd-accent-foreground: var(--mpc-colors-color-palette-12);
 
     --color-fd-ring: var(--mpc-colors-color-palette-4);
 }

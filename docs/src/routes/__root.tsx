@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 
 import SearchDialog from "@/components/search";
+import { translations } from "@/lib/translations";
 
 import appCss from "@/styles/app.css?url";
 import tokensCss from "@/styles/tokens.css?url";
@@ -48,7 +49,7 @@ function RootComponent() {
             </head>
             <body className="flex flex-col min-h-screen">
                 {/* ダークモードは提供しないため、テーマ (next-themes 相当) を無効にしてライト固定にする */}
-                <RootProvider search={{ SearchDialog }} theme={{ enabled: false }}>
+                <RootProvider search={{ SearchDialog }} theme={{ enabled: false }} i18n={{ translations }}>
                     <Outlet />
                 </RootProvider>
                 <Scripts />
