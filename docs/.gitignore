@@ -15,7 +15,7 @@ styled-system/
 public/dokka/
 public/openapi/
 
-# Generated mpm delegated repository index (built from docs/mpm/plugins/)
+# Generated mpm delegated repository index (built from docs/mpm/plugins/ and module build scripts)
 public/mpm/
 
 # IDE
