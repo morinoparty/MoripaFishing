@@ -7,6 +7,9 @@ on:
       - main
     paths:
       - "docs/**"
+      # mpm のリポジトリインデックスはモジュールのビルドスクリプトからも作る
+      - "addons/*/build.gradle.kts"
+      - "integrations/*/build.gradle.kts"
 
 permissions:
   contents: write
