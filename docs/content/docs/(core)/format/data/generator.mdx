@@ -66,9 +66,12 @@ JSON のパースは未知キーを無視する寛容なモードで行われる
   "generator": null,
   "type": "FLAT",
   "biomeProvider": null,
-  "generatorSetting": "{\"layers\": [{\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\"}"
+  "generatorSetting": "{\"layers\": [{\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\", \"structure_overrides\": []}"
 }
 ```
+
+`structure_overrides` を空にすると、村やトライアルチャンバーなどの構造物が生成されません。省略すると、何も無いはずのワールドに構造物が生成されることがあります。
+以前のバージョンで書き出された `void.json` には `structure_overrides` がなく、自動では更新されません。ファイルを削除して再起動すると、新しい内容で書き出されます。
 
 ## ジェネレーターの指定方法
 
