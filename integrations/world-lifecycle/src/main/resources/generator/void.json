@@ -3,5 +3,5 @@
     "generator": null,
     "type": "FLAT",
     "biomeProvider": null,
-    "generatorSetting": "{\"layers\": [{\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\"}"
+    "generatorSetting": "{\"layers\": [{\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\", \"structure_overrides\": []}"
 }
