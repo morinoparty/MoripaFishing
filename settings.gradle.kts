@@ -22,7 +22,11 @@ dependencyResolutionManagement {
         }
         // WorldEdit は Maven Central に無いため、EngineHub から取得する
         maven("https://maven.enginehub.org/repo/") {
-            content { includeGroupAndSubgroups("com.sk89q.worldedit") }
+            content {
+                includeGroupAndSubgroups("com.sk89q.worldedit")
+                // WorldEdit の POM が参照する BOM
+                includeGroupAndSubgroups("org.enginehub")
+            }
         }
     }
 }
