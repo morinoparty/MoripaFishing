@@ -1,0 +1,59 @@
+---
+title: WorldEdit
+icon: Layers
+---
+
+# MoripaFishing-Integration-WorldEdit
+
+[WorldEdit](https://enginehub.org/worldedit) で選択した範囲だけを残した釣りワールドを作る公式 Integration です。
+何も生成しない新しいワールドを作り、選択範囲を同じ座標へコピーします。選択元のワールドは変更しません。
+
+[`generationLimit`](/format/data/world#生成後にチャンクを削る) はチャンクの生成時にしか範囲の外を削れません。
+すでに生成された地形や、ゲーム内で見ながら決めた範囲を釣り場にしたい場合は、この Integration を使います。
+
+## 導入
+
+1. `plugins/` に Core、[WorldLifecycle Integration](/integration/official/world-lifecycle)、WorldEdit を配置します。
+2. リリースの `MoripaFishing-Integration-WorldEdit_<version>.jar` を `plugins/` に配置します。
+3. サーバーを起動します。Core と WorldEdit は必須の依存のため、どちらかが無い場合、この Integration は読み込まれません。
+
+ワールドの作成には WorldLifecycle Integration の `void` ジェネレーターを使います。
+以前のバージョンから使っている場合は、選択範囲の外に構造物が生成されないよう、[`void.json` を更新](/format/data/generator)してください。
+
+## 使い方
+
+1. 残したい範囲を WorldEdit で選択します（`//wand` や `//pos1`・`//pos2` など）。上下の範囲も選択に含めてください。
+2. 選択範囲の中で、スポーン地点にしたい場所に立ちます。
+3. `/regionworld create <id>` を実行します。
+
+| コマンド | 権限 | 説明 |
+|---|---|---|
+| `/regionworld create <id>` | `moripafishing.integration.worldedit.create`（既定: OP） | 選択範囲から釣りワールド `<id>` を作成します。プレイヤーだけが実行できます |
+
+作成したワールドは次の設定になります。作成後は、ほかの管理ワールドと同じように[ワールド設定](/format/data/world)で変更できます。
+
+- `generator`: `void`
+- `spawn`: コマンドを実行したプレイヤーの位置と向き
+- `border`: 選択範囲を囲む最小の正方形
+
+コピーは複数の tick に分けて行い、終わるとメッセージで知らせます。同時に実行できるコピーは 1 件です。
+
+## 設定
+
+設定は `plugins/MoripaFishing-Integration-WorldEdit/config.yml` に置きます（初回起動時に既定値が書き出されます）。変更はサーバーの再起動後に反映されます。
+
+```yaml title="config.yml"
+maxBlocks: 20000000
+```
+
+| フィールド | 型 | 説明 |
+|---|---|---|
+| `maxBlocks` | integer | 選択範囲の大きさの上限です。選択範囲を囲む直方体のブロック数で数えます（デフォルト: `20000000`） |
+
+## 注意点
+
+- ワールドボーダーは正方形だけのため、長方形の範囲を選ぶと、ボーダーの内側に何も無い場所が残ります
+- ブロック、バイオーム、チェストの中身などのブロックエンティティをコピーします。額縁や防具立て、動物などのエンティティはコピーしません
+- 直方体以外の選択（多角形や球など）では、その形に含まれるブロックだけをコピーします
+- コピーの途中でサーバーを止めた場合や失敗した場合は、ワールドが不完全なまま残ります。`/mf world delete <id>` で定義を削除し、ワールドのフォルダも削除してから作り直してください。フォルダが残っている ID では作成できません
+- 選択範囲の端にある水や溶岩は、周りのブロックが更新されると範囲の外へ流れ出ることがあります

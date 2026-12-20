@@ -47,6 +47,7 @@ body:
         - label: Core
         - label: "Integration: Weather"
         - label: "Integration: WorldLifecycle"
+        - label: "Integration: WorldEdit"
         - label: "Addon: CatchAnnounce"
   - type: textarea
     id: paper-version
