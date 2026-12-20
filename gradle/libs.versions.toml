@@ -13,6 +13,7 @@ mavenPublish = "0.37.0"
 detekt = "2.0.0-alpha.8"
 allure = "2.35.6"
 packetevents = "2.15.1"
+worldedit = "7.4.6"
 
 [libraries]
 paper-api = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" }
@@ -26,6 +27,9 @@ kaml = { group = "com.charleskorn.kaml", name = "kaml", version.ref = "kaml" }
 
 packetevents-api = { group = "com.github.retrooper", name = "packetevents-api", version.ref = "packetevents" }
 packetevents-spigot = { group = "com.github.retrooper", name = "packetevents-spigot", version.ref = "packetevents" }
+
+worldedit-core = { group = "com.sk89q.worldedit", name = "worldedit-core", version.ref = "worldedit" }
+worldedit-bukkit = { group = "com.sk89q.worldedit", name = "worldedit-bukkit", version.ref = "worldedit" }
 
 exp4j = { group = "net.objecthunter", name = "exp4j", version = "0.4.8" }
 

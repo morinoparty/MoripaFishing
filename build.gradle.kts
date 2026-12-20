@@ -18,6 +18,7 @@ val paperPluginModules =
         ":bukkit",
         ":integrations:weather",
         ":integrations:world-lifecycle",
+        ":integrations:worldedit",
         ":addons:catch-announce",
         ":addons:chum",
         ":addons:region-view",

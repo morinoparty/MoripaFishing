@@ -20,12 +20,21 @@ dependencyResolutionManagement {
         maven("https://repo.codemc.io/repository/maven-releases/") {
             content { includeGroup("com.github.retrooper") }
         }
+        // WorldEdit は Maven Central に無いため、EngineHub から取得する
+        maven("https://maven.enginehub.org/repo/") {
+            content {
+                includeGroupAndSubgroups("com.sk89q.worldedit")
+                // WorldEdit の POM が参照する BOM
+                includeGroupAndSubgroups("org.enginehub")
+            }
+        }
     }
 }
 
 include("bukkit", "api")
 include("integrations:world-lifecycle")
 include("integrations:weather")
+include("integrations:worldedit")
 include("addons:catch-announce")
 include("addons:chum")
 include("addons:region-view")
