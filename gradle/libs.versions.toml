@@ -40,7 +40,7 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 allure-junit5 = { group = "io.qameta.allure", name = "allure-junit5", version.ref = "allure" }
 
 [plugins]
-run-paper = { id = "xyz.jpenilla.run-paper", version = "3.1.0" }
+run-paper = { id = "xyz.jpenilla.run-paper", version = "3.2.0" }
 resource-factory = { id = "xyz.jpenilla.resource-factory", version = "1.5.0" }
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version = "2.5.0" }
