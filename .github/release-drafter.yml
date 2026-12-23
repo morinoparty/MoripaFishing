@@ -64,7 +64,7 @@ autolabeler:
       - '/^chore\/.+/'
     title:
       - '/^(🔧|🔨|👷|💚|🙈|🔥|📦️?|➕|➖|⬆️|⬇️|🚚)/'
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-template: '- $CHANGE_TITLE @$CHANGE_AUTHOR ($CHANGE_REFERENCE)'
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
 # ラベルごとのバージョンの上げ方（複数付いている場合は大きいほうが優先される）
 # 開発中はメジャーバージョンを上げない。破壊的変更もマイナーバージョンとして扱う
