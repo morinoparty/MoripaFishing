@@ -31,7 +31,7 @@ packetevents-spigot = { group = "com.github.retrooper", name = "packetevents-spi
 worldedit-core = { group = "com.sk89q.worldedit", name = "worldedit-core", version.ref = "worldedit" }
 worldedit-bukkit = { group = "com.sk89q.worldedit", name = "worldedit-bukkit", version.ref = "worldedit" }
 
-exp4j = { group = "net.objecthunter", name = "exp4j", version = "0.4.8" }
+exp4j = { group = "net.objecthunter", name = "exp4j", version = "0.5.1" }
 
 mock-bukkit = { group = "org.mockbukkit.mockbukkit", name = "mockbukkit-v26.3", version.ref = "mockBukkit" }
 junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
