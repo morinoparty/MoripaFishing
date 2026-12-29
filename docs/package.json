@@ -24,7 +24,7 @@
         "fumadocs-core": "17.0.2",
         "fumadocs-mdx": "16.1.6",
         "fumadocs-ui": "17.0.2",
-        "jotai": "^3.1.0",
+        "jotai": "^3.1.1",
         "lucide-react": "^1.91.0",
         "mermaid": "^13.0.0",
         "react": "^19.3.1",
